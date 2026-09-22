@@ -1,0 +1,8 @@
+[core]
+default = other
+
+[rule "/tmp/cfp-fixture/project"]
+profile = other
+
+[rule "/tmp/cfp-fixture/project/nested"]
+profile = test

@@ -1,0 +1,38 @@
+#!/bin/zsh
+# cloudflare-profiles — read-only helper for cloudflare-profile.sh.
+set -euo pipefail
+
+usage() {
+    echo "Usage: cloudflare-profiles <list|current>"
+    echo ""
+    echo "Commands:"
+    echo "  list     Print profile names from ~/.cloudflare/credentials"
+    echo "  current  Print \$CLOUDFLARE_PROFILE"
+    exit 1
+}
+
+CREDENTIALS_FILE="${CLOUDFLARE_CREDENTIALS_FILE:-$HOME/.cloudflare/credentials}"
+
+cmd_list() {
+    [ -f "$CREDENTIALS_FILE" ] || {
+        echo "cloudflare-profiles: credentials file not found at $CREDENTIALS_FILE" >&2
+        exit 1
+    }
+    grep -E '^\[.+\]$' "$CREDENTIALS_FILE" | sed -E 's/^\[(.+)\]$/\1/'
+}
+
+cmd_current() {
+    echo "${CLOUDFLARE_PROFILE:-}"
+}
+
+[ $# -ge 1 ] || usage
+
+case "$1" in
+    list) cmd_list ;;
+    current) cmd_current ;;
+    -h | --help) usage ;;
+    *)
+        echo "Unknown command: $1" >&2
+        usage
+        ;;
+esac
