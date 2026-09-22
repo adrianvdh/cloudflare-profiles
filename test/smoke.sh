@@ -91,6 +91,30 @@ else
 fi
 rm -f /tmp/cfp-smoke-err2
 
+# --- cloudflare-profile-hook.sh chpwd: a rule naming a profile with no
+# credentials clears the PREVIOUS directory's token instead of leaving it
+# stale (a resolvable-but-uncredentialed profile must never look like the
+# last real account is still active) ---
+export CLOUDFLARE_CONFIG_FILE="$SCRIPT_DIR/fixtures/config"
+export CLOUDFLARE_CREDENTIALS_FILE="$SCRIPT_DIR/fixtures/credentials"
+mkdir -p /tmp/cfp-fixture/ghost
+unset CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID CLOUDFLARE_PROFILE
+source "$ROOT_DIR/cloudflare-profile.sh" test
+if [ "$CLOUDFLARE_PROFILE" = "test" ] && [ -n "$CLOUDFLARE_API_TOKEN" ]; then
+    pass "precondition: a real profile's token is active before the chpwd test"
+else
+    fail "precondition failed: expected profile 'test' with a token set"
+fi
+cd /tmp/cfp-fixture/ghost 2>/dev/null || true
+_cloudflare_profile_chpwd 2>/dev/null || true
+if [ -z "${CLOUDFLARE_API_TOKEN:-}" ] && [ -z "${CLOUDFLARE_PROFILE:-}" ]; then
+    pass "chpwd clears the previous profile's token when the new one has no credentials"
+else
+    fail "chpwd left a stale token/profile active (TOKEN_set=$([ -n "${CLOUDFLARE_API_TOKEN:-}" ] && echo yes || echo no) PROFILE=${CLOUDFLARE_PROFILE:-})"
+fi
+cd - >/dev/null
+rm -rf /tmp/cfp-fixture
+
 # --- bin/cloudflare-profiles list ---
 export CLOUDFLARE_CREDENTIALS_FILE="$SCRIPT_DIR/fixtures/credentials"
 listed="$("$ROOT_DIR/bin/cloudflare-profiles" list)"

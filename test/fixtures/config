@@ -6,3 +6,6 @@ profile = other
 
 [rule "/tmp/cfp-fixture/project/nested"]
 profile = test
+
+[rule "/tmp/cfp-fixture/ghost"]
+profile = ghost

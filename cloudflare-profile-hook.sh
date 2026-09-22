@@ -81,6 +81,13 @@ _cloudflare_profile_chpwd() {
     local resolved
     resolved="$(_cloudflare_profile_resolve "$PWD")" || return 0
     [ "$resolved" = "${CLOUDFLARE_PROFILE:-}" ] && return 0
+
+    # Clear whatever the PREVIOUS directory's profile exported before
+    # attempting the new one - so a rule that names a profile with no
+    # credentials (yet) fails into an empty, honest state instead of
+    # silently leaving a stale, unrelated account's token active.
+    unset CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID CLOUDFLARE_PROFILE
+
     [ -f "$_cfp_hook_dir/cloudflare-profile.sh" ] || return 0
     source "$_cfp_hook_dir/cloudflare-profile.sh" "$resolved"
 }
