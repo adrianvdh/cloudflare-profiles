@@ -24,11 +24,11 @@
 # the caller's shell.
 if [ -n "$ZSH_VERSION" ]; then
     case "$ZSH_EVAL_CONTEXT" in
-        *:file) ;; # sourced - continue
-        *)
-            echo "cloudflare-profile.sh must be sourced, not executed: source $0 <profile-name>" >&2
-            exit 1
-            ;;
+    *:file) ;; # sourced - continue
+    *)
+        echo "cloudflare-profile.sh must be sourced, not executed: source $0 <profile-name>" >&2
+        exit 1
+        ;;
     esac
 fi
 
